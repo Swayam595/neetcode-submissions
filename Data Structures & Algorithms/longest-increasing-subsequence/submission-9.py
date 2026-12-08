@@ -1,0 +1,42 @@
+class Solution:
+    def lengthOfLIS(self, nums: List[int]) -> int:
+        # return self.__recursive(0, nums, -float('inf'), 0)
+        return self.__top_down(nums)
+
+    # TC -> O(N ^ 2)
+    # SC -> O(N ^ 2)
+    # N -> Len of the nums list
+    def __top_down(self, nums: List[int]) -> int:
+        cache = [[-1] * (len(nums) + 1) for _ in range(len(nums) + 1)]
+
+        return self.__top_down_helper(0, -1, nums, cache)
+
+    def __top_down_helper(self, i: int, j: int, nums: List[int], cache: List[int]) -> int:
+        if i >= len(nums):
+            return 0
+        
+        if cache[i][j + 1] != -1:
+            return cache[i][j + 1]
+        
+        take = 0
+        if j == -1 or nums[j] < nums[i]:
+            take = 1 + self.__top_down_helper(i + 1, i, nums, cache)
+        skip = self.__top_down_helper(i + 1, j, nums, cache)
+
+        cache[i][j + 1] = max(take, skip)
+        return cache[i][j + 1]
+    
+    # TC -> O(2 ^ N) (TLE)
+    # SC -> O(N)
+    # N -> Len of the nums list
+    def __recursive(self, i: int, nums: List[int], last_num: int, curr_len: int) -> int:
+        if i >= len(nums):
+            return curr_len
+        
+        take = 0
+        if last_num < nums[i]:
+            take = self.__recursive(i + 1, nums, nums[i], curr_len + 1)
+        
+        skip = self.__recursive(i + 1, nums, last_num, curr_len)
+
+        return max(take, skip)
