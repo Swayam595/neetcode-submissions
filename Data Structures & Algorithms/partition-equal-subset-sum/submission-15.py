@@ -1,0 +1,55 @@
+class Solution:
+    def canPartition(self, nums: List[int]) -> bool:
+        if not self.__isPossible(nums):
+            return False
+
+        # return self.__recursive(0, nums, 0, sum(nums) // 2)
+        return self.__top_down(nums)
+
+    # TC - O(N)
+    # SC - O(1)
+    def __isPossible(self, nums) -> bool:
+        N = len(nums)
+        total_sum = sum(nums)
+        if total_sum % 2 != 0:
+            return False
+        return True
+
+    def __top_down(self, nums: List[int]) -> bool:
+        N = len(nums)
+        total = sum(nums)
+        target = total // 2
+        memo = [[None] * (target + 1) for _ in range(N + 1)]
+        return self.__top_down_helper(0, nums, 0, target, memo)
+
+    def __top_down_helper(self, i: int, nums: List[int], subset1_sum: int, target: int, memo: List[List[int]]) -> bool:
+        if target == 0:
+            return True
+        
+        if i == len(nums) or target < 0:
+            return False
+        
+        if memo[i][target] != None:
+            return memo[i][target]
+        
+        take = self.__top_down_helper(i + 1, nums, subset1_sum + nums[i], target - nums[i], memo)
+        skip = self.__top_down_helper(i + 1, nums, subset1_sum, target, memo)
+
+        memo[i][target] = take or skip
+
+        return memo[i][target]
+    
+    # TC -> O(2 ^ N) (TLE)
+    # SC -> O(N)
+    # N -> len of the nums 
+    def __recursive(self, i: int, nums: List[int], subset1_sum: int, target: int) -> bool:
+        if target == 0:
+            return True
+
+        if i == len(nums) or target < 0:
+            return  False
+        
+        take = self.__recursive(i + 1, nums, subset1_sum + nums[i], target - nums[i])
+        skip = self.__recursive(i + 1, nums, subset1_sum, target)
+
+        return take or skip
